@@ -1,11 +1,77 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import Features from '../components/Features.astro';
+import BlogCard from '../components/BlogCard.astro';
+import { getBlogPosts, getPostHrefBySlug } from '../lib/blog-data';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const posts = await getBlogPosts();
+const featuredOrder = [
+	'integrate-ai-in-recruitment-seo',
+	'integrate-ai-in-recruitment-cta',
+];
+
+const featuredPosts = featuredOrder
+	.map((slug) => posts.find((post) => post.slug === slug))
+	.filter((post) => post !== undefined);
+
+const remainingPosts = posts.filter((post) => !featuredOrder.includes(post.slug));
+const latestPosts = [...featuredPosts, ...remainingPosts].slice(0, 3);
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<BaseLayout title="TMI AI Consulting | Landing Page" description="Tư vấn và triển khai AI cho doanh nghiệp Việt Nam.">
+	<Hero />
+	<Features />
+
+	<section class="container blog-preview">
+		<h2>Bài viết mới</h2>
+		{latestPosts.length > 0 ? (
+			<div class="grid">
+				{
+					latestPosts.map((post) => (
+						<BlogCard
+							title={post.title}
+							slug={post.slug}
+							href={getPostHrefBySlug(post.slug)}
+							summary={post.summary}
+							date={post.date}
+							cover={post.cover}
+							category={post.category}
+						/>
+					))
+				}
+			</div>
+		) : (
+			<p class="empty">Chưa có bài viết nào. Hãy tạo bài đầu tiên trong Emdash Admin.</p>
+		)}
+	</section>
+</BaseLayout>
+
+<style>
+	.blog-preview {
+		padding-top: 2rem;
+		padding-bottom: 4rem;
+	}
+
+	h2 {
+		font-size: 1.8rem;
+		margin: 0 0 1rem;
+	}
+
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	@media (max-width: 900px) {
+		.grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.empty {
+		margin: 0;
+		color: var(--muted);
+	}
+</style>

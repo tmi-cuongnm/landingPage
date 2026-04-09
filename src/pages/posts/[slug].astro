@@ -1,0 +1,22 @@
+---
+import { getBlogPostBySlug, getPostHrefBySlug } from '../../lib/blog-data';
+
+const slug = Astro.params.slug;
+
+if (!slug) {
+	return Astro.redirect('/blog');
+}
+
+const post = await getBlogPostBySlug(slug);
+
+if (!post) {
+	return Astro.redirect('/blog');
+}
+
+const redirectUrl = new URL(getPostHrefBySlug(post.slug), Astro.url);
+if (Astro.url.search) {
+	redirectUrl.search = Astro.url.search;
+}
+
+return Astro.redirect(`${redirectUrl.pathname}${redirectUrl.search}`);
+---

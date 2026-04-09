@@ -1,0 +1,413 @@
+---
+import { render } from 'astro:content';
+import { PortableText } from 'emdash/ui';
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import {
+	getBlogPostBySlug,
+	getCaseStudyPathBySlug,
+	getPostHrefBySlug,
+	getRelatedBlogPosts,
+} from '../../lib/blog-data';
+
+const slug = Astro.params.slug;
+
+if (!slug) {
+	throw new Error('Missing blog slug parameter');
+}
+
+const post = await getBlogPostBySlug(slug);
+
+if (!post) {
+	return Astro.redirect('/blog');
+}
+
+const caseStudyPath = getCaseStudyPathBySlug(post.slug);
+if (caseStudyPath) {
+	return Astro.redirect(caseStudyPath);
+}
+
+const related = await getRelatedBlogPosts(post.slug, 3);
+
+const markdownRenderResult =
+	post.source === 'markdown' && post.markdownEntry ? await render(post.markdownEntry) : null;
+
+const MarkdownContent = markdownRenderResult?.Content;
+---
+
+<BlogLayout title={post.title} description={post.summary}>
+	<section class="hero-top">
+		<nav class="breadcrumb">
+			<a class="hover:text-secondary transition-colors" href="/">Home</a>
+			<span class="material-symbols-outlined text-xs">chevron_right</span>
+			<a class="hover:text-secondary transition-colors" href="/case-study">Case study</a>
+			<span class="material-symbols-outlined text-xs">chevron_right</span>
+			<span class="text-on-surface">AI in HR</span>
+		</nav>
+		<h1>{post.title}</h1>
+	</section>
+
+	<section class="meta-row">
+		<div>
+			<p class="author">{post.author}</p>
+			<p class="role">{post.authorRole}</p>
+		</div>
+		<div class="category">{post.category}</div>
+	</section>
+
+	<section class="cover-wrap">
+		{post.cover && <img src={post.cover} alt={post.title} />}
+	</section>
+
+	<section class="article-grid">
+		<aside class="floating-actions">
+			<button type="button"><span class="material-symbols-outlined text-lg">share</span></button>
+			<button type="button"><span class="material-symbols-outlined text-lg">bookmark</span></button>
+		</aside>
+		<div class="content-body">
+			{post.source === 'emdash' && post.emdashContent ? (
+				<PortableText value={post.emdashContent} />
+			) : (
+				MarkdownContent && <MarkdownContent />
+			)}
+		</div>
+	</section>
+
+	<section class="related">
+		<div class="head">
+			<div>
+				<p class="eyebrow">Discovery</p>
+				<h2>Related Insights</h2>
+			</div>
+			<a href="/blog">View all articles →</a>
+		</div>
+		<div class="cards">
+			{
+				related.map((item) => (
+					<article>
+						{item.cover && <img src={item.cover} alt={item.title} />}
+						<div class="info">
+							<span>{item.category}</span>
+							<h3>
+								<a href={getPostHrefBySlug(item.slug)}>{item.title}</a>
+							</h3>
+							<p>{item.summary}</p>
+						</div>
+					</article>
+				))
+			}
+		</div>
+	</section>
+
+	{post.ctaVariant === 'newsletter' ? (
+		<section class="cta newsletter">
+			<div class="cta-box light">
+				<div>
+					<h3>{post.ctaTitle}</h3>
+					<p>{post.ctaDescription}</p>
+				</div>
+				<div class="subscribe-row">
+					<input type="email" placeholder="Your work email" />
+					<button type="button">{post.ctaButton}</button>
+				</div>
+			</div>
+		</section>
+	) : (
+		<section class="cta">
+			<div class="cta-box">
+				<h3>{post.ctaTitle}</h3>
+				<p>{post.ctaDescription}</p>
+				<a href="/contact-modal">{post.ctaButton}</a>
+			</div>
+		</section>
+	)}
+</BlogLayout>
+
+<style>
+	.hero-top {
+		padding-top: 1rem;
+	}
+
+	.breadcrumb {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.9rem;
+		color: #6b7280;
+		margin-bottom: 0.8rem;
+	}
+
+	.hero-top h1 {
+		margin: 0;
+		font-size: clamp(2rem, 4.6vw, 3.2rem);
+		line-height: 1.15;
+		letter-spacing: -0.02em;
+	}
+
+	.meta-row {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+		padding: 0.8rem 0 1rem;
+		border-top: 1px solid rgba(197, 198, 210, 0.5);
+	}
+
+	.author {
+		margin: 0;
+		font-weight: 700;
+		color: #111827;
+	}
+
+	.role {
+		margin: 0;
+		font-size: 0.9rem;
+		color: #6b7280;
+	}
+
+	.category {
+		padding: 0.25rem 0.6rem;
+		border-radius: 999px;
+		background: rgba(0, 89, 187, 0.1);
+		color: var(--secondary);
+		font-size: 0.78rem;
+		font-weight: 700;
+	}
+
+	.cover-wrap {
+		margin-bottom: 1.2rem;
+	}
+
+	.cover-wrap img {
+		width: 100%;
+		height: auto;
+		aspect-ratio: 21 / 9;
+		object-fit: cover;
+		border-radius: 1rem;
+		box-shadow: 0 20px 36px rgba(0, 17, 58, 0.14);
+	}
+
+	.article-grid {
+		display: grid;
+		grid-template-columns: 52px 1fr;
+		gap: 1rem;
+	}
+
+	.floating-actions {
+		display: grid;
+		gap: 0.6rem;
+		height: fit-content;
+		position: sticky;
+		top: 96px;
+	}
+
+	.floating-actions button {
+		width: 40px;
+		height: 40px;
+		border-radius: 999px;
+		border: 0;
+		background: #f3f4f5;
+		cursor: pointer;
+		font-size: 1rem;
+	}
+
+	:global(.content-body h2) {
+		margin: 1.3rem 0 0.5rem;
+		font-size: 1.8rem;
+		color: var(--primary-2);
+	}
+
+	:global(.content-body p),
+	:global(.content-body li) {
+		color: #4b5563;
+		line-height: 1.75;
+	}
+
+	:global(.content-body blockquote) {
+		margin: 1rem 0;
+		padding: 2rem;
+		background: rgba(0, 89, 187, 0.05);
+		border-left: 4px solid var(--secondary);
+		border-radius: 0 0.75rem 0.75rem 0;
+		color: #004493;
+		font-style: italic;
+		font-size: 1.25rem;
+		line-height: 1.6;
+	}
+
+	:global(.content-body blockquote p) {
+		color: inherit;
+	}
+
+	.related {
+		margin-top: 2rem;
+		padding: 2rem 0;
+		background: #f3f4f5;
+		border-radius: 1.1rem;
+	}
+
+	.head {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 0.7rem;
+		padding: 0 1rem;
+	}
+
+	.eyebrow {
+		margin: 0 0 0.2rem;
+		color: var(--secondary);
+		font-weight: 700;
+		font-size: 0.75rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+
+	.head h2 {
+		margin: 0;
+	}
+
+	.head a {
+		color: var(--secondary);
+		font-weight: 700;
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem;
+		padding: 1rem;
+	}
+
+	.cards article {
+		background: white;
+		border-radius: 1rem;
+		overflow: hidden;
+		border: 1px solid rgba(197, 198, 210, 0.5);
+	}
+
+	.cards article img {
+		width: 100%;
+		height: 170px;
+		object-fit: cover;
+	}
+
+	.info {
+		padding: 0.8rem;
+	}
+
+	.info span {
+		font-size: 0.75rem;
+		font-weight: 700;
+		color: var(--secondary);
+		text-transform: uppercase;
+	}
+
+	.info h3 {
+		font-size: 1rem;
+		margin: 0.45rem 0;
+	}
+
+	.info p {
+		margin: 0;
+		color: #6b7280;
+		font-size: 0.92rem;
+	}
+
+	.cta {
+		margin: 2rem 0 1rem;
+	}
+
+	.cta-box {
+		background: linear-gradient(135deg, var(--primary), var(--primary-2));
+		color: white;
+		padding: 1.6rem;
+		border-radius: 1rem;
+		text-align: center;
+	}
+
+	.cta-box h3 {
+		margin: 0;
+		font-size: clamp(1.5rem, 4vw, 2.2rem);
+	}
+
+	.cta-box p {
+		margin: 0.7rem 0;
+		color: #dbe1ff;
+	}
+
+	.cta-box a {
+		display: inline-block;
+		padding: 0.75rem 1rem;
+		background: var(--secondary);
+		color: white;
+		border-radius: 0.7rem;
+		font-weight: 700;
+	}
+
+	.cta-box.light {
+		background: #e1e3e4;
+		color: #1f2937;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.cta-box.light p {
+		color: #4b5563;
+	}
+
+	.subscribe-row {
+		display: flex;
+		gap: 0.6rem;
+		align-items: center;
+	}
+
+	.subscribe-row input {
+		width: 260px;
+		padding: 0.8rem 0.9rem;
+		border-radius: 0.6rem;
+		border: 0;
+		outline: 0;
+		background: white;
+		font: inherit;
+	}
+
+	.subscribe-row button {
+		padding: 0.8rem 1rem;
+		border: 0;
+		border-radius: 0.6rem;
+		background: var(--primary);
+		color: white;
+		font-weight: 700;
+	}
+
+	@media (max-width: 900px) {
+		.article-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.floating-actions {
+			display: none;
+		}
+
+		.cards {
+			grid-template-columns: 1fr;
+		}
+
+		.meta-row {
+			flex-direction: column;
+			align-items: flex-start;
+		}
+
+		.cta-box.light,
+		.subscribe-row {
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		.subscribe-row input {
+			width: 100%;
+		}
+	}
+</style>

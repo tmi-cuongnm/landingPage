@@ -1,0 +1,15 @@
+- generic [active] [ref=e1]:
+  - paragraph [ref=e6]: Loading EmDash...
+  - generic [ref=e9]:
+    - button "Menu" [ref=e10]:
+      - img [ref=e12]
+      - generic: Menu
+    - button "Inspect" [ref=e16]:
+      - img [ref=e18]
+      - generic: Inspect
+    - button "Audit" [ref=e20]:
+      - img [ref=e22]
+      - generic: Audit
+    - button "Settings" [ref=e25]:
+      - img [ref=e27]
+      - generic: Settings

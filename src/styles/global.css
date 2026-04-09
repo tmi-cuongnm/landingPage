@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+	--color-primary: #00113a;
+	--color-secondary: #0059bb;
+	--color-secondary-container: #0070ea;
+	--color-surface: #f8f9fa;
+	--color-primary-container: #002366;
+	--color-surface-container: #edeeef;
+	--color-surface-container-low: #f3f4f5;
+	--color-surface-container-lowest: #ffffff;
+	--color-surface-container-high: #e7e8e9;
+	--color-surface-container-highest: #e1e3e4;
+	--color-surface-variant: #e1e3e4;
+	--color-outline: #757682;
+	--color-outline-variant: #c5c6d2;
+	--color-on-surface: #191c1d;
+	--color-on-surface-variant: #444650;
+	--color-secondary-fixed: #d8e2ff;
+	--color-secondary-fixed-dim: #adc7ff;
+	--color-on-secondary-fixed-variant: #004493;
+	--color-primary-fixed: #dbe1ff;
+	--color-primary-fixed-dim: #b3c5ff;
+}
+
+.bg-primary { background-color: var(--color-primary); }
+.bg-primary\/40 { background-color: rgba(0, 17, 58, 0.4); }
+.bg-primary\/20 { background-color: rgba(0, 17, 58, 0.2); }
+.bg-primary-container { background-color: var(--color-primary-container); }
+.bg-secondary { background-color: var(--color-secondary); }
+.bg-secondary\/5 { background-color: rgba(0, 89, 187, 0.05); }
+.bg-secondary\/10 { background-color: rgba(0, 89, 187, 0.1); }
+.bg-secondary-fixed { background-color: var(--color-secondary-fixed); }
+.bg-surface { background-color: var(--color-surface); }
+.bg-surface-container { background-color: var(--color-surface-container); }
+.bg-surface-container-low { background-color: var(--color-surface-container-low); }
+.bg-surface-container-lowest { background-color: var(--color-surface-container-lowest); }
+.bg-surface-container-high { background-color: var(--color-surface-container-high); }
+.bg-surface-container-highest { background-color: var(--color-surface-container-highest); }
+.bg-surface-variant { background-color: var(--color-surface-variant); }
+.bg-white { background-color: #ffffff; }
+
+.text-primary { color: var(--color-primary); }
+.text-primary\/80 { color: rgba(0, 17, 58, 0.8); }
+.text-primary-container { color: var(--color-primary-container); }
+.text-secondary { color: var(--color-secondary); }
+.text-on-surface { color: var(--color-on-surface); }
+.text-on-surface-variant { color: var(--color-on-surface-variant); }
+.text-secondary-container { color: var(--color-secondary-container); }
+.text-on-secondary-fixed-variant { color: var(--color-on-secondary-fixed-variant); }
+.text-secondary-fixed { color: var(--color-secondary-fixed); }
+.text-secondary-fixed-dim { color: var(--color-secondary-fixed-dim); }
+.text-primary-fixed { color: var(--color-primary-fixed); }
+.text-primary-fixed-dim { color: var(--color-primary-fixed-dim); }
+.text-outline { color: var(--color-outline); }
+.text-white { color: #ffffff; }
+
+.border-outline { border-color: var(--color-outline); }
+.border-secondary { border-color: var(--color-secondary); }
+.border-outline-variant { border-color: var(--color-outline-variant); }
+.border-outline-variant\/30 { border-color: rgba(197, 198, 210, 0.3); }
+.border-outline-variant\/40 { border-color: rgba(197, 198, 210, 0.4); }
+
+.from-secondary-fixed\/30 {
+	--tw-gradient-from: rgba(216, 226, 255, 0.3) var(--tw-gradient-from-position);
+	--tw-gradient-to: rgba(216, 226, 255, 0) var(--tw-gradient-to-position);
+	--tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}

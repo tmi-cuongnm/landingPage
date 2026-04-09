@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import { getBlogPosts, getPostHrefBySlug } from '../../lib/blog-data';
+
+const posts = await getBlogPosts();
+---
+
+<BaseLayout title="Blog | TMI AI Consulting" description="Danh sách bài viết về ứng dụng AI trong doanh nghiệp.">
+	<section class="container page">
+		<h1>Blog AI cho doanh nghiệp</h1>
+		<p class="intro">Tổng hợp góc nhìn thực chiến về ứng dụng AI trong vận hành, tuyển dụng và tăng trưởng.</p>
+		{posts.length > 0 ? (
+			<div class="grid">
+				{
+					posts.map((post) => (
+						<BlogCard
+							title={post.title}
+							slug={post.slug}
+							href={getPostHrefBySlug(post.slug)}
+							summary={post.summary}
+							date={post.date}
+							cover={post.cover}
+							category={post.category}
+						/>
+					))
+				}
+			</div>
+		) : (
+			<p class="empty">Chưa có bài viết nào. Truy cập /_emdash/admin để tạo bài mới.</p>
+		)}
+	</section>
+</BaseLayout>
+
+<style>
+	.page {
+		padding-top: 6.5rem;
+	}
+
+	h1 {
+		margin: 0;
+		font-size: clamp(1.8rem, 4vw, 2.6rem);
+	}
+
+	.intro {
+		margin: 0.7rem 0 1.1rem;
+		color: var(--muted);
+	}
+
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	@media (max-width: 900px) {
+		.grid {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	.empty {
+		margin: 0;
+		color: var(--muted);
+	}
+</style>

@@ -1,0 +1,72 @@
+---
+interface Props {
+	title: string;
+	slug: string;
+	href?: string;
+	summary: string;
+	date: string;
+	cover?: string;
+	category?: string;
+}
+
+const { title, slug, href, summary, date, cover, category = 'AI Insight' } = Astro.props;
+const targetHref = href ?? `/blog/${slug}`;
+---
+
+<article class="card">
+	{cover && <img src={cover} alt={title} />}
+	<p class="date">{date}</p>
+	<p class="cat">{category}</p>
+	<h3><a href={targetHref}>{title}</a></h3>
+	<p class="summary">{summary}</p>
+	<a class="more" href={targetHref}>Đọc tiếp →</a>
+</article>
+
+<style>
+	.card {
+		background: var(--surface);
+		border: 1px solid var(--border);
+		padding: 0.8rem;
+		border-radius: 1rem;
+	}
+
+	img {
+		width: 100%;
+		height: 180px;
+		object-fit: cover;
+		border-radius: 0.8rem;
+		margin-bottom: 0.7rem;
+	}
+
+	.date {
+		margin: 0;
+		font-size: 0.8rem;
+		color: var(--secondary);
+		font-weight: 700;
+	}
+
+	.cat {
+		margin: 0.2rem 0 0;
+		font-size: 0.75rem;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: #6b7280;
+	}
+
+	h3 {
+		margin: 0.4rem 0;
+		font-size: 1.05rem;
+	}
+
+	.summary {
+		margin: 0;
+		color: var(--muted);
+	}
+
+	.more {
+		display: inline-block;
+		margin-top: 0.7rem;
+		font-weight: 700;
+		color: var(--secondary);
+	}
+</style>

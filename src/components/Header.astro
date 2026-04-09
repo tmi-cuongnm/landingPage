@@ -1,0 +1,58 @@
+---
+const path = Astro.url.pathname;
+const isCaseStudy = path.startsWith('/case-study');
+const isBlog = path.startsWith('/blog');
+const isContact = path.startsWith('/contact-modal');
+---
+
+<nav class="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-xl shadow-sm">
+	<div class="flex justify-between items-center px-4 md:px-8 py-4 max-w-7xl mx-auto font-['Manrope'] tracking-tight font-semibold gap-3">
+		<div class="text-2xl font-black tracking-tighter text-blue-900">
+			<a href="/">
+				<img alt="TMI Logo" class="h-10 w-auto" src="https://tmi-soft.vn/images/logo_TMI_VIE.png" />
+			</a>
+		</div>
+		<div class="hidden md:flex items-center space-x-8">
+			<a class={path === '/' ? 'text-blue-700 border-b-2 border-blue-700 pb-1' : 'text-slate-600 hover:text-blue-900'} href="/">Dịch vụ</a>
+			<a class={isCaseStudy ? 'text-blue-700 border-b-2 border-blue-700 pb-1' : 'text-slate-600 hover:text-blue-900'} href="/case-study">Case Study</a>
+			<div class="relative group">
+				<button class="flex items-center text-slate-600 hover:text-blue-900 py-1 group-hover:text-primary">
+					Ứng dụng AI
+					<span class="material-symbols-outlined text-sm ml-1">expand_more</span>
+				</button>
+				<div class="absolute left-0 mt-0 w-72 bg-white rounded-lg shadow-xl border border-outline-variant/40 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-[60] overflow-hidden">
+					<div class="py-2">
+						<a class="block px-6 py-3 text-sm text-slate-600 hover:bg-surface-container-low hover:text-primary transition-colors" href="/case-study/integrate-ai-in-recruitment-seo">Ứng dụng AI trong lĩnh vực tuyển dụng</a>
+						<a class="block px-6 py-3 text-sm text-slate-600 hover:bg-surface-container-low hover:text-primary transition-colors" href="/case-study/integrate-ai-in-recruitment-cta">Ứng dụng AI trong lĩnh vực kiến trúc</a>
+						<a class="block px-6 py-3 text-sm text-slate-600 hover:bg-surface-container-low hover:text-primary transition-colors" href="/blog">Ứng dụng AI trong lĩnh vực lập trình</a>
+						<a class="block px-6 py-3 text-sm text-slate-600 hover:bg-surface-container-low hover:text-primary transition-colors" href="/contact-modal">Ứng dụng AI trong lĩnh vực kế toán</a>
+					</div>
+				</div>
+			</div>
+			<a class={isBlog ? 'text-blue-700 border-b-2 border-blue-700 pb-1' : 'text-slate-600 hover:text-blue-900'} href="/blog">Về chúng tôi</a>
+			<a class={isContact ? 'text-blue-700 border-b-2 border-blue-700 pb-1' : 'text-slate-600 hover:text-blue-900'} href="/contact-modal">Liên hệ</a>
+		</div>
+		<div class="flex items-center gap-2 md:gap-3 relative">
+			<details class="md:hidden group">
+				<summary class="list-none cursor-pointer flex items-center justify-center w-10 h-10 rounded-lg border border-outline-variant/40 text-primary hover:bg-surface-container-low [&::-webkit-details-marker]:hidden">
+					<span class="material-symbols-outlined text-[22px]">menu</span>
+				</summary>
+				<div class="absolute right-0 top-full mt-2 w-[min(22rem,calc(100vw-2rem))] bg-white border border-outline-variant/40 rounded-xl shadow-xl p-3 z-[70]">
+					<nav class="flex flex-col">
+						<a class={path === '/' ? 'px-3 py-2 rounded-lg bg-surface-container-low text-primary font-bold' : 'px-3 py-2 rounded-lg text-slate-700 hover:bg-surface-container-low'} href="/">Dịch vụ</a>
+						<a class={isCaseStudy ? 'px-3 py-2 rounded-lg bg-surface-container-low text-primary font-bold' : 'px-3 py-2 rounded-lg text-slate-700 hover:bg-surface-container-low'} href="/case-study">Case Study</a>
+						<a class={isBlog ? 'px-3 py-2 rounded-lg bg-surface-container-low text-primary font-bold' : 'px-3 py-2 rounded-lg text-slate-700 hover:bg-surface-container-low'} href="/blog">Về chúng tôi</a>
+						<a class={isContact ? 'px-3 py-2 rounded-lg bg-surface-container-low text-primary font-bold' : 'px-3 py-2 rounded-lg text-slate-700 hover:bg-surface-container-low'} href="/contact-modal">Liên hệ</a>
+						<p class="px-3 pt-3 pb-1 text-[11px] uppercase tracking-wide text-outline">Ứng dụng AI</p>
+						<a class="px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-surface-container-low" href="/case-study/integrate-ai-in-recruitment-seo">AI cho tuyển dụng</a>
+						<a class="px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-surface-container-low" href="/case-study/integrate-ai-in-recruitment-cta">AI cho kiến trúc</a>
+						<a class="px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-surface-container-low" href="/blog">AI cho lập trình</a>
+						<a class="px-3 py-2 rounded-lg text-sm text-slate-700 hover:bg-surface-container-low" href="/contact-modal">AI cho kế toán</a>
+						<a class="mt-3 bg-primary text-white px-4 py-2.5 rounded-xl font-bold text-center" href="/contact-modal">Bắt đầu ngay</a>
+					</nav>
+				</div>
+			</details>
+			<a class="hidden sm:inline-flex bg-primary text-white px-4 sm:px-6 py-2.5 rounded-xl font-bold hover:opacity-90 active:scale-95 transition-all duration-150 text-sm sm:text-base whitespace-nowrap" href="/contact-modal">Bắt đầu ngay</a>
+		</div>
+	</div>
+</nav>

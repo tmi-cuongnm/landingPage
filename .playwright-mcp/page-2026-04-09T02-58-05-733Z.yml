@@ -1,0 +1,19 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e5]:
+    - img [ref=e6]
+    - paragraph [ref=e9]: Loading configuration...
+  - generic [ref=e12]:
+    - button "Menu" [ref=e13]:
+      - img [ref=e15]
+      - generic: Menu
+    - button "Inspect" [ref=e19]:
+      - img [ref=e21]
+      - generic: Inspect
+    - button "Audit" [ref=e23]:
+      - img [ref=e25]
+      - generic: Audit
+    - button "Settings" [ref=e28]:
+      - img [ref=e30]
+      - generic: Settings
+  - generic:
+    - region "Notifications"

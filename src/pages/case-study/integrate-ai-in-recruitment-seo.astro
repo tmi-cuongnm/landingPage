@@ -1,0 +1,246 @@
+---
+import { render } from 'astro:content';
+import { PortableText } from 'emdash/ui';
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import { getBlogPostBySlug, getPostHrefBySlug, getRelatedBlogPosts } from '../../lib/blog-data';
+
+const post = await getBlogPostBySlug('integrate-ai-in-recruitment-seo');
+
+if (!post) {
+	return Astro.redirect('/blog');
+}
+
+const markdownRenderResult =
+	post.source === 'markdown' && post.markdownEntry ? await render(post.markdownEntry) : null;
+
+const MarkdownContent = markdownRenderResult?.Content;
+const related = await getRelatedBlogPosts(post.slug, 3);
+---
+
+<BlogLayout title={post.title} description={post.summary}>
+	<section class="hero-top">
+		<nav class="breadcrumb">
+			<a class="hover:text-secondary transition-colors" href="/">Home</a>
+			<span class="material-symbols-outlined text-xs">chevron_right</span>
+			<a class="hover:text-secondary transition-colors" href="/case-study">Case study</a>
+			<span class="material-symbols-outlined text-xs">chevron_right</span>
+			<span class="text-on-surface">AI in HR</span>
+		</nav>
+		<h1>{post.title}</h1>
+	</section>
+
+	<section class="meta-row">
+		<div>
+			<p class="author">{post.author}</p>
+			<p class="role">{post.authorRole}</p>
+		</div>
+		<div class="category">{post.category}</div>
+	</section>
+
+	<section class="cover-wrap">
+		{post.cover && <img src={post.cover} alt={post.title} />}
+	</section>
+
+	<section class="article-grid">
+		<aside class="floating-actions">
+			<button type="button" aria-label="Share article"><span class="material-symbols-outlined text-lg">share</span></button>
+			<button type="button" aria-label="Bookmark article"><span class="material-symbols-outlined text-lg">bookmark</span></button>
+		</aside>
+		<div class="content-body">
+			{post.source === 'emdash' && post.emdashContent ? (
+				<PortableText value={post.emdashContent} />
+			) : (
+				MarkdownContent && <MarkdownContent />
+			)}
+		</div>
+	</section>
+
+	<section class="related">
+		<div class="head">
+			<div>
+				<p class="eyebrow">Discovery</p>
+				<h2>Related Insights</h2>
+			</div>
+			<a href="/blog">View all articles →</a>
+		</div>
+		<div class="cards">
+			{
+				related.map((item) => (
+					<article>
+						{item.cover && <img src={item.cover} alt={item.title} />}
+						<div class="info">
+							<span>{item.category}</span>
+							<h3>
+								<a href={getPostHrefBySlug(item.slug)}>{item.title}</a>
+							</h3>
+							<p>{item.summary}</p>
+						</div>
+					</article>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="cta-section" aria-label="Liên hệ tư vấn AI">
+		<div class="cta-shell">
+			<div class="cta-orb cta-orb--top" aria-hidden="true"></div>
+			<div class="cta-orb cta-orb--bottom" aria-hidden="true"></div>
+			<div class="cta-content">
+				<h3>Bạn đã sẵn sàng tối ưu hóa quy trình với AI?</h3>
+				<p>
+					TMI cung cấp các giải pháp AI tùy chỉnh, hỗ trợ tư vấn lộ trình chuyển đổi số toàn diện và phù hợp nhất với đặc thù kinh doanh của từng doanh nghiệp. Hãy để chúng tôi đồng hành cùng bạn trên con đường đột phá hiệu suất.
+				</p>
+				<a class="cta-button" href="/contact-modal">Liên hệ tư vấn ngay</a>
+			</div>
+		</div>
+	</section>
+</BlogLayout>
+
+<style>
+	.hero-top { padding-top: 1rem; }
+	.breadcrumb { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; color: #6b7280; margin-bottom: 0.8rem; }
+	.hero-top h1 { margin: 0; font-size: clamp(2rem, 4.6vw, 3.2rem); line-height: 1.15; letter-spacing: -0.02em; }
+	.meta-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.8rem 0 1rem; border-top: 1px solid rgba(197, 198, 210, 0.5); }
+	.author { margin: 0; font-weight: 700; color: #111827; }
+	.role { margin: 0; font-size: 0.9rem; color: #6b7280; }
+	.category { padding: 0.25rem 0.6rem; border-radius: 999px; background: rgba(0, 89, 187, 0.1); color: var(--secondary); font-size: 0.78rem; font-weight: 700; }
+	.cover-wrap { margin-bottom: 1.2rem; }
+	.cover-wrap img { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; border-radius: 1rem; box-shadow: 0 20px 36px rgba(0, 17, 58, 0.14); transition: transform 300ms ease, box-shadow 300ms ease; }
+	.cover-wrap:hover img { transform: translateY(-3px) scale(1.01); box-shadow: 0 24px 40px rgba(0, 17, 58, 0.2); }
+	.article-grid { display: grid; grid-template-columns: 52px 1fr; gap: 1rem; }
+	.floating-actions { display: grid; gap: 0.6rem; height: fit-content; position: sticky; top: 96px; }
+	.floating-actions button { width: 40px; height: 40px; border-radius: 999px; border: 0; background: #f3f4f5; cursor: pointer; transition: transform 220ms ease, box-shadow 220ms ease, background-color 220ms ease; }
+	.floating-actions button:hover { transform: translateY(-2px); background: #ffffff; box-shadow: 0 8px 16px rgba(15, 23, 42, 0.18); }
+	.floating-actions button:active { transform: translateY(0) scale(0.96); }
+	.floating-actions button:focus-visible { outline: 3px solid rgba(0, 89, 187, 0.35); outline-offset: 2px; }
+	:global(.content-body h2) { margin: 1.3rem 0 0.5rem; font-size: 1.8rem; color: var(--primary-2); }
+	:global(.content-body p), :global(.content-body li) { color: #4b5563; line-height: 1.75; }
+	:global(.content-body blockquote) { margin: 1rem 0; padding: 1rem; background: rgba(0, 89, 187, 0.07); border-left: 4px solid var(--secondary); border-radius: 0 0.8rem 0.8rem 0; }
+	.related { margin-top: 2rem; padding: 2rem 0; background: #f3f4f5; border-radius: 1.1rem; }
+	.head { display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; padding: 0 1rem; }
+	.eyebrow { margin: 0 0 0.2rem; color: var(--secondary); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
+	.head h2 { margin: 0; }
+	.head a { color: var(--secondary); font-weight: 700; position: relative; transition: color 220ms ease; }
+	.head a::after { content: ''; position: absolute; left: 0; bottom: -2px; width: 100%; height: 2px; transform: scaleX(0); transform-origin: left; background: currentColor; transition: transform 220ms ease; }
+	.head a:hover::after { transform: scaleX(1); }
+	.head a:focus-visible { outline: 3px solid rgba(0, 89, 187, 0.35); outline-offset: 3px; border-radius: 0.2rem; }
+	.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding: 1rem; }
+	.cards article { background: white; border-radius: 1rem; overflow: hidden; border: 1px solid rgba(197, 198, 210, 0.5); transition: transform 280ms ease, box-shadow 280ms ease, border-color 280ms ease; }
+	.cards article:hover { transform: translateY(-5px); border-color: rgba(0, 89, 187, 0.25); box-shadow: 0 14px 28px rgba(2, 24, 64, 0.12); }
+	.cards article:focus-within { transform: translateY(-5px); border-color: rgba(0, 89, 187, 0.25); box-shadow: 0 14px 28px rgba(2, 24, 64, 0.12); }
+	.cards article img { width: 100%; height: 170px; object-fit: cover; transition: transform 420ms ease; }
+	.cards article:hover img { transform: scale(1.06); }
+	.cards article:focus-within img { transform: scale(1.06); }
+	.info { padding: 0.8rem; }
+	.info span { font-size: 0.75rem; font-weight: 700; color: var(--secondary); text-transform: uppercase; }
+	.info h3 { font-size: 1rem; margin: 0.45rem 0; line-height: 1.35; }
+	.info h3 a { color: inherit; transition: color 220ms ease; }
+	.info h3 a:hover { color: var(--secondary); }
+	.info h3 a:focus-visible { outline: 3px solid rgba(0, 89, 187, 0.35); outline-offset: 2px; border-radius: 0.2rem; }
+	.info p { margin: 0; color: #6b7280; font-size: 0.92rem; }
+	.cta-section { max-width: 80rem; margin: clamp(2rem, 6vw, 6rem) auto 0; padding: 0 clamp(0.9rem, 3vw, 2rem); }
+	.cta-shell {
+		position: relative;
+		overflow: hidden;
+		border-radius: 1rem;
+		padding: clamp(2rem, 4vw, 4rem) clamp(1.1rem, 4vw, 4rem);
+		background: linear-gradient(135deg, var(--primary) 5%, var(--primary-2) 55%, #13408f 100%);
+		text-align: center;
+		box-shadow: 0 22px 44px rgba(0, 31, 90, 0.22);
+		transition: transform 280ms ease, box-shadow 280ms ease;
+	}
+	.cta-shell:hover { transform: translateY(-4px); box-shadow: 0 30px 54px rgba(0, 31, 90, 0.28); }
+	.cta-content { position: relative; z-index: 1; max-width: 48rem; margin: 0 auto; }
+	.cta-content h3 {
+		margin: 0;
+		font-size: clamp(1.7rem, 4.5vw, 2.5rem);
+		font-weight: 800;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		color: #ffffff;
+	}
+	.cta-content p {
+		margin: clamp(0.9rem, 2.4vw, 1.45rem) 0 0;
+		font-size: clamp(1rem, 2vw, 1.15rem);
+		line-height: 1.75;
+		color: rgba(219, 234, 254, 0.95);
+	}
+	.cta-button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		margin-top: clamp(1.35rem, 2.7vw, 2.2rem);
+		padding: 0.9rem 1.6rem;
+		border-radius: 0.62rem;
+		background: var(--secondary);
+		color: #ffffff;
+		font-size: clamp(1rem, 2vw, 1.08rem);
+		font-weight: 800;
+		line-height: 1;
+		text-decoration: none;
+		box-shadow: 0 10px 22px rgba(0, 0, 0, 0.2);
+		transition: transform 220ms ease, box-shadow 220ms ease, background-color 220ms ease;
+	}
+	.cta-button:hover { background: #2563eb; transform: translateY(-2px) scale(1.01); box-shadow: 0 16px 26px rgba(0, 0, 0, 0.24); }
+	.cta-button:active { transform: translateY(0) scale(0.97); box-shadow: 0 8px 16px rgba(0, 0, 0, 0.18); }
+	.cta-button:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.55); outline-offset: 3px; }
+	.cta-orb {
+		position: absolute;
+		pointer-events: none;
+		border-radius: 999px;
+		mix-blend-mode: screen;
+		will-change: transform;
+	}
+	.cta-orb--top {
+		top: -8.5rem;
+		right: -8.5rem;
+		width: clamp(12rem, 23vw, 17rem);
+		height: clamp(12rem, 23vw, 17rem);
+		background: rgba(255, 255, 255, 0.13);
+		filter: blur(50px);
+		animation: floatOrbTop 10s ease-in-out infinite;
+	}
+	.cta-orb--bottom {
+		bottom: -6.5rem;
+		left: -6.5rem;
+		width: clamp(9rem, 18vw, 13rem);
+		height: clamp(9rem, 18vw, 13rem);
+		background: rgba(56, 189, 248, 0.19);
+		filter: blur(42px);
+		animation: floatOrbBottom 12s ease-in-out infinite;
+	}
+	@keyframes floatOrbTop {
+		0%, 100% { transform: translate3d(0, 0, 0); }
+		50% { transform: translate3d(-10px, 12px, 0); }
+	}
+	@keyframes floatOrbBottom {
+		0%, 100% { transform: translate3d(0, 0, 0); }
+		50% { transform: translate3d(10px, -10px, 0); }
+	}
+	@media (max-width: 900px) { .article-grid { grid-template-columns: 1fr; } .floating-actions { display: none; } .cards { grid-template-columns: 1fr; } .meta-row { flex-direction: column; align-items: flex-start; } .cta-section { margin-top: 2.2rem; } .cta-shell { padding: 2rem 1.1rem; } .cta-content p { line-height: 1.6; } }
+	@media (max-width: 640px) {
+		.hero-top h1 { font-size: 1.7rem; }
+		.related { padding: 1.25rem 0; }
+		.head { padding: 0 0.75rem; align-items: flex-start; flex-direction: column; }
+		.cards { padding: 0.75rem; }
+		.cta-button { width: 100%; max-width: 18rem; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.cover-wrap img,
+		.floating-actions button,
+		.head a,
+		.head a::after,
+		.cards article,
+		.cards article img,
+		.info h3 a,
+		.cta-shell,
+		.cta-button,
+		.cta-orb--top,
+		.cta-orb--bottom {
+			animation: none !important;
+			transition: none !important;
+			transform: none !important;
+		}
+	}
+</style>
